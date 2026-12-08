@@ -494,9 +494,15 @@ const LayerInfoPanel = ({
             statusClass="bg-emerald-50 text-emerald-700 border-emerald-200"
             items={[
               {
+                key: "layer-preview",
+                label: "Layer Preview (OpenLayers)",
+                url: serviceUrls.previewUrl,
+              },
+              {
                 key: "ows-link",
-                label: "OWS Base URL",
+                label: "OWS Base URL (GIS Client)",
                 url: serviceUrls.link,
+                openable: false,
               },
             ]}
           />
@@ -512,8 +518,9 @@ const LayerInfoPanel = ({
             items={[
               {
                 key: "Base",
-                label: "WMS Endpoint",
+                label: "WMS Endpoint (QGIS / GIS Client)",
                 url: serviceUrls.wms.base,
+                openable: false,
               },
               {
                 key: "GetCapabilities",
@@ -549,6 +556,11 @@ const LayerInfoPanel = ({
                 key: "GetCapabilities",
                 label: "GetCapabilities (1.0.0)",
                 url: serviceUrls.wmts.capabilities,
+              },
+              {
+                key: "GetTileSample",
+                label: "GetTile Sample (PNG)",
+                url: serviceUrls.wmts.getTileSample,
               },
               {
                 key: "GetTile",

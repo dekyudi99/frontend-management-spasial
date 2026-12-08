@@ -212,7 +212,13 @@ export const getTypeConfig = (dataType = "", layerType = "", layer = null) => {
   return GEOTIFF_CONFIG;
 };
 
-import { buildWmtsTileUrl, getLayerGeoserverName, resolveLayerRenderer } from "./wmtsUtils.js";
+import {
+  buildWmtsTileUrl,
+  computeLeafletBounds,
+  getCenterTileCoords,
+  getLayerGeoserverName,
+  resolveLayerRenderer,
+} from "./wmtsUtils.js";
 export { getLayerGeoserverName, resolveLayerRenderer };
 
 /**
@@ -228,8 +234,9 @@ export function buildLayerServiceUrls(layer) {
       owsBase: "",
       gwcBase: "",
       link: "",
+      previewUrl: "",
       wms: { base: "", capabilities: "", getMap: "" },
-      wmts: { base: "", capabilities: "", getTile: "" },
+      wmts: { base: "", capabilities: "", getTile: "", getTileSample: "" },
       wfs: { base: "", capabilities: "", getFeature: "" },
       wcs: { base: "", capabilities: "", getCoverage: "" },
     };
@@ -270,12 +277,29 @@ export function buildLayerServiceUrls(layer) {
 
   const encodedLayer = encodeURIComponent(layerQualified);
   const bboxParam = bbox ? `&bbox=${bbox.join(",")}` : "";
+  const wmtsTileTemplate = gwcBase && layerQualified ? buildWmtsTileUrl(gwcBase, layerQualified) : "";
+
+  let wmtsTileSample = "";
+  if (wmtsTileTemplate) {
+    const leafletBounds = computeLeafletBounds(layer.bbox, epsg);
+    const coords = getCenterTileCoords(leafletBounds, 10) || { z: 0, x: 0, y: 0 };
+    wmtsTileSample = wmtsTileTemplate
+      .replace("{z}", String(coords.z))
+      .replace("{y}", String(coords.y))
+      .replace("{x}", String(coords.x));
+  }
+
+  const previewUrl =
+    wmsBase && layerQualified
+      ? `${wmsBase}?service=WMS&version=1.1.0&request=GetMap&layers=${encodedLayer}${bboxParam}&width=768&height=576&srs=EPSG:${epsg}&format=application/openlayers`
+      : "";
 
   return {
     layerQualified,
     owsBase,
     gwcBase,
     link: owsLink,
+    previewUrl,
     wms: {
       base: wmsBase,
       capabilities: wmsBase ? `${wmsBase}?service=WMS&version=1.1.1&request=GetCapabilities` : "",
@@ -286,7 +310,8 @@ export function buildLayerServiceUrls(layer) {
     wmts: {
       base: wmtsBase,
       capabilities: wmtsBase ? `${wmtsBase}?service=WMTS&version=1.0.0&request=GetCapabilities` : "",
-      getTile: gwcBase && layerQualified ? buildWmtsTileUrl(gwcBase, layerQualified) : "",
+      getTile: wmtsTileTemplate,
+      getTileSample: wmtsTileSample,
     },
     wfs: {
       base: wfsBase,
