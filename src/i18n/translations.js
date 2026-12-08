@@ -1268,6 +1268,22 @@ export const translations = {
         openInNewTab: "Open in new tab",
         urlCopiedToast: "{service} {label} URL copied!",
         publishedStatus: "Published",
+
+        // Edit Workspace & Layer Display Name
+        editWorkspaceNameBtn: "Edit Workspace Name",
+        editWorkspaceNameTitle: "Edit Workspace Display Name",
+        workspaceDisplayNameLabel: "Workspace Display Name",
+        workspaceDisplayNamePlaceholder: "Enter workspace name...",
+        workspaceNameRequired: "Workspace name cannot be empty.",
+        workspaceUpdatedSuccess: "Workspace name updated successfully!",
+        workspaceUpdateFailed: "Failed to update workspace name.",
+        editLayerNameBtn: "Edit Layer Name",
+        editLayerNameTitle: "Edit Layer Display Name",
+        layerDisplayNameLabel: "Layer Display Name",
+        layerDisplayNamePlaceholder: "Enter layer display name...",
+        layerNameRequired: "Layer display name cannot be empty.",
+        layerUpdatedSuccess: "Layer display name updated successfully!",
+        layerUpdateFailed: "Failed to update layer display name.",
   },
 
 
@@ -2527,6 +2543,22 @@ export const translations = {
         openInNewTab: "Buka di tab baru",
         urlCopiedToast: "URL {service} {label} berhasil disalin!",
         publishedStatus: "Dipublikasikan",
+
+        // Edit Workspace & Layer Display Name
+        editWorkspaceNameBtn: "Ubah Nama Workspace",
+        editWorkspaceNameTitle: "Ubah Nama Tampilan Workspace",
+        workspaceDisplayNameLabel: "Nama Tampilan Workspace",
+        workspaceDisplayNamePlaceholder: "Masukkan nama workspace...",
+        workspaceNameRequired: "Nama workspace tidak boleh kosong.",
+        workspaceUpdatedSuccess: "Nama workspace berhasil diperbarui!",
+        workspaceUpdateFailed: "Gagal memperbarui nama workspace.",
+        editLayerNameBtn: "Ubah Nama Layer",
+        editLayerNameTitle: "Ubah Nama Tampilan Layer",
+        layerDisplayNameLabel: "Nama Tampilan Layer",
+        layerDisplayNamePlaceholder: "Masukkan nama tampilan layer...",
+        layerNameRequired: "Nama tampilan layer tidak boleh kosong.",
+        layerUpdatedSuccess: "Nama tampilan layer berhasil diperbarui!",
+        layerUpdateFailed: "Gagal memperbarui nama tampilan layer.",
   },
 
 
@@ -3776,6 +3808,22 @@ export const translations = {
         openInNewTab: "เปิดในแท็บใหม่",
         urlCopiedToast: "คัดลอก URL {service} {label} แล้ว!",
         publishedStatus: "เผยแพร่แล้ว",
+
+        // Edit Workspace & Layer Display Name
+        editWorkspaceNameBtn: "แก้ไขชื่อเวิร์กสเปซ",
+        editWorkspaceNameTitle: "แก้ไขชื่อที่แสดงของเวิร์กสเปซ",
+        workspaceDisplayNameLabel: "ชื่อที่แสดงของเวิร์กสเปซ",
+        workspaceDisplayNamePlaceholder: "ป้อนชื่อเวิร์กสเปซ...",
+        workspaceNameRequired: "ชื่อเวิร์กสเปซต้องไม่ว่างเปล่า",
+        workspaceUpdatedSuccess: "อัปเดตชื่อเวิร์กสเปซสำเร็จแล้ว!",
+        workspaceUpdateFailed: "ไม่สามารถอัปเดตชื่อเวิร์กสเปซได้",
+        editLayerNameBtn: "แก้ไขชื่อเลเยอร์",
+        editLayerNameTitle: "แก้ไขชื่อที่แสดงของเลเยอร์",
+        layerDisplayNameLabel: "ชื่อที่แสดงของเลเยอร์",
+        layerDisplayNamePlaceholder: "ป้อนชื่อที่แสดงของเลเยอร์...",
+        layerNameRequired: "ชื่อที่แสดงของเลเยอร์ต้องไม่ว่างเปล่า",
+        layerUpdatedSuccess: "อัปเดตชื่อที่แสดงของเลเยอร์สำเร็จแล้ว!",
+        layerUpdateFailed: "ไม่สามารถอัปเดตชื่อที่แสดงของเลเยอร์ได้",
     }
 }
 

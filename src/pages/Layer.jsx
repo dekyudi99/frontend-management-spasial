@@ -19,7 +19,7 @@ import {
   Filter,
   X,
 } from "lucide-react";
-import { Button, Spin, Pagination, message, Tabs, Badge, Select, Tag, Popconfirm } from "antd";
+import { Button, Spin, Pagination, message, Tabs, Badge, Select, Tag, Popconfirm, Modal, Input } from "antd";
 import { LockOutlined } from "@ant-design/icons";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -66,6 +66,8 @@ const Layer = () => {
   const [stylingLayer, setStylingLayer] = useState(null);
   const [attributeTableLayer, setAttributeTableLayer] = useState(null);
   const [infoLayerId, setInfoLayerId] = useState(null);
+  const [editingNameLayer, setEditingNameLayer] = useState(null);
+  const [editLayerDisplayName, setEditLayerDisplayName] = useState("");
   const [isIdentifyActive, setIsIdentifyActive] = useState(false);
   const [isAreaStatsActive, setIsAreaStatsActive] = useState(false);
   const [selectedHighlightFeature, setSelectedHighlightFeature] = useState(null);
@@ -136,6 +138,51 @@ const Layer = () => {
       message.error(err.message || t('switchModeFailed', 'Gagal mengubah mode tampilan layer.'));
       throw err;
     }
+  };
+
+  const updateLayerNameMutation = useMutation({
+    mutationFn: ({ layerId, display_name, layer_kind }) =>
+      layerApi.update(layerId, { display_name, layer_kind }),
+    onSuccess: (res, variables) => {
+      const updatedName = res?.data?.data?.display_name || variables.display_name;
+      queryClient.setQueriesData({ queryKey: ["layers"] }, (old) =>
+        updateLayerInCacheData(old, variables.layerId, {
+          display_name: updatedName,
+          layer_name: updatedName,
+        })
+      );
+      queryClient.invalidateQueries({ queryKey: ["workspace-layers"] });
+      queryClient.invalidateQueries({ queryKey: ["layer-groups"] });
+      message.success(
+        t("layerUpdatedSuccess", "Nama tampilan layer berhasil diperbarui!")
+      );
+      setEditingNameLayer(null);
+      setEditLayerDisplayName("");
+    },
+    onError: (err) => {
+      message.error(
+        err?.message || t("layerUpdateFailed", "Gagal memperbarui nama tampilan layer.")
+      );
+    },
+  });
+
+  const handleOpenEditLayerName = (targetLayer) => {
+    if (!targetLayer) return;
+    setEditingNameLayer(targetLayer);
+    setEditLayerDisplayName(targetLayer.display_name || targetLayer.layer_name || "");
+  };
+
+  const handleSaveEditLayerName = () => {
+    const trimmed = editLayerDisplayName.trim();
+    if (!trimmed) {
+      message.warning(t("layerNameRequired", "Nama tampilan layer tidak boleh kosong."));
+      return;
+    }
+    updateLayerNameMutation.mutate({
+      layerId: editingNameLayer.id,
+      display_name: trimmed,
+      layer_kind: editingNameLayer.layer_type,
+    });
   };
 
   // Pagination states
@@ -990,6 +1037,7 @@ const Layer = () => {
                         onOpenStyle={setStylingLayer}
                         onOpenAttributeTable={setAttributeTableLayer}
                         onOpenInfo={(target) => setInfoLayerId((prev) => (prev === target.id ? null : target.id))}
+                        onEditName={handleOpenEditLayerName}
                         onDelete={(layerOrId) => deleteLayerMutation.mutate(layerOrId)}
                         isDeleting={deletingLayerId === layer.id || (isBatchDeleting && checkedLayerIds.includes(layer.id))}
                         onToggleServiceMode={handleToggleServiceMode}
@@ -1090,9 +1138,50 @@ const Layer = () => {
         layer={layers.find((l) => l.id === infoLayerId) || null}
         isLeftPanelCollapsed={isPanelCollapsed}
         onClose={() => setInfoLayerId(null)}
+        onEditName={handleOpenEditLayerName}
         onToggleServiceMode={handleToggleServiceMode}
         hasTileError={Boolean(infoLayerId && tileErrors[infoLayerId])}
       />
+
+      {/* Modal Edit Display Name Layer */}
+      <Modal
+        open={Boolean(editingNameLayer)}
+        onCancel={() => {
+          if (!updateLayerNameMutation.isPending) {
+            setEditingNameLayer(null);
+          }
+        }}
+        onOk={handleSaveEditLayerName}
+        confirmLoading={updateLayerNameMutation.isPending}
+        okText={t("saveChanges", "Simpan")}
+        cancelText={t("cancel", "Batal")}
+        title={t("editLayerNameTitle", "Ubah Nama Tampilan Layer")}
+        destroyOnClose
+      >
+        <div className="space-y-3 pt-2">
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">
+              {t("layerDisplayNameLabel", "Nama Tampilan Layer")}
+            </label>
+            <Input
+              value={editLayerDisplayName}
+              onChange={(e) => setEditLayerDisplayName(e.target.value)}
+              onPressEnter={handleSaveEditLayerName}
+              placeholder={t("layerDisplayNamePlaceholder", "Masukkan nama tampilan layer...")}
+              maxLength={150}
+              autoFocus
+            />
+          </div>
+          {editingNameLayer && (
+            <div className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">
+              <span className="font-semibold">{t("geoServerName", "Nama GeoServer")}:</span>{" "}
+              <code className="font-mono text-slate-700 break-all">
+                {getLayerGeoserverName(editingNameLayer)}
+              </code>
+            </div>
+          )}
+        </div>
+      </Modal>
 
       {/* Modal Upload Layer */}
       <LayerModal

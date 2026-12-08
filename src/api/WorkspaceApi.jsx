@@ -172,7 +172,35 @@ const workspaceApi = {
         }
     },
 
-    // 4. Delete workspace from GeoServer Microservice
+    // 4. Update workspace display_name in GeoServer Microservice
+    update: async (identifier, payload, customKey) => {
+        const headers = await getHeaders(customKey);
+        const displayName = typeof payload === "string"
+            ? payload
+            : (payload?.display_name || payload?.name || "");
+        try {
+            const res = await axios.patch(
+                `${MICROSERVICE_URL}/workspaces/${identifier}`,
+                {
+                    display_name: displayName,
+                    ...(payload?.visibility ? { visibility: payload.visibility } : {})
+                },
+                { headers }
+            );
+            return {
+                data: {
+                    success: true,
+                    data: res.data,
+                    detail: res.data?.detail || `Workspace '${displayName}' updated successfully.`
+                }
+            };
+        } catch (err) {
+            const errMsg = err?.response?.data?.detail || err?.response?.data?.message || err?.message || "Failed to update workspace.";
+            throw new Error(errMsg);
+        }
+    },
+
+    // 5. Delete workspace from GeoServer Microservice
     delete: async (workspaceName, customKey) => {
         const headers = await getHeaders(customKey);
         try {

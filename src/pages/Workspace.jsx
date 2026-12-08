@@ -21,6 +21,7 @@ import {
   Popconfirm,
   Form,
   Input,
+  Modal,
   Table,
   Space,
   Tooltip,
@@ -39,6 +40,7 @@ import {
   Info,
   Check,
   ArrowLeft,
+  Pencil,
 } from "lucide-react";
 import { formatDate } from "../utils/formatters";
 import { getTypeConfig } from "../utils/geoUtils";
@@ -82,6 +84,8 @@ const Workspace = () => {
   const [selectedLayerForStyle, setSelectedLayerForStyle] = useState(null);
   const [openUploadModal, setOpenUploadModal] = useState(false);
   const [openWorkspaceStyleModal, setOpenWorkspaceStyleModal] = useState(false);
+  const [editingWorkspace, setEditingWorkspace] = useState(null);
+  const [editWsDisplayName, setEditWsDisplayName] = useState("");
 
   // Settings Forms
   const [workspaceForm] = Form.useForm();
@@ -164,6 +168,88 @@ const Workspace = () => {
   const layersList = layersRes?.data?.data || [];
   const layerPagination = layersRes?.data?.pagination;
   const rasterLayers = layersList.filter((l) => l.layer_type === "raster");
+
+  // Mutation Update Display Name Workspace
+  const updateWorkspaceMutation = useMutation({
+    mutationFn: ({ identifier, display_name }) =>
+      workspaceApi.update(identifier, { display_name }),
+    onSuccess: (res) => {
+      message.success(
+        translateApi(res?.data?.detail) ||
+          t("workspaceUpdatedSuccess", "Nama workspace berhasil diperbarui!")
+      );
+      setEditingWorkspace(null);
+      setEditWsDisplayName("");
+      queryClient.invalidateQueries({ queryKey: ["workspaces-list"] });
+      queryClient.invalidateQueries({ queryKey: ["workspaces"] });
+      queryClient.invalidateQueries({ queryKey: ["workspace-detail", activeWsId] });
+      queryClient.invalidateQueries({ queryKey: ["layers"] });
+    },
+    onError: (err) => {
+      const errorMsg =
+        translateApi(err?.response?.data?.detail) ||
+        err?.message ||
+        t("workspaceUpdateFailed", "Gagal memperbarui nama workspace.");
+      message.error(errorMsg);
+    },
+  });
+
+  const handleOpenEditWorkspace = (ws) => {
+    if (!ws) return;
+    setEditingWorkspace(ws);
+    setEditWsDisplayName(ws.display_name || ws.name || "");
+  };
+
+  const handleSaveEditWorkspace = () => {
+    const trimmed = editWsDisplayName.trim();
+    if (!trimmed) {
+      message.warning(t("workspaceNameRequired", "Nama workspace tidak boleh kosong."));
+      return;
+    }
+    const identifier = editingWorkspace?.id || editingWorkspace?.ws_name || editingWorkspace?.workspace_name;
+    updateWorkspaceMutation.mutate({ identifier, display_name: trimmed });
+  };
+
+  const editWorkspaceModal = (
+    <Modal
+      open={Boolean(editingWorkspace)}
+      onCancel={() => {
+        if (!updateWorkspaceMutation.isPending) {
+          setEditingWorkspace(null);
+        }
+      }}
+      onOk={handleSaveEditWorkspace}
+      confirmLoading={updateWorkspaceMutation.isPending}
+      okText={t("saveChanges", "Simpan")}
+      cancelText={t("cancel", "Batal")}
+      title={t("editWorkspaceNameTitle", "Ubah Nama Workspace")}
+      destroyOnClose
+    >
+      <div className="space-y-3 pt-2">
+        <div>
+          <label className="block text-xs font-semibold text-slate-600 mb-1">
+            {t("workspaceDisplayNameLabel", "Nama Tampilan Workspace")}
+          </label>
+          <Input
+            value={editWsDisplayName}
+            onChange={(e) => setEditWsDisplayName(e.target.value)}
+            onPressEnter={handleSaveEditWorkspace}
+            placeholder={t("workspaceDisplayNamePlaceholder", "Masukkan nama workspace...")}
+            maxLength={150}
+            autoFocus
+          />
+        </div>
+        {editingWorkspace && (
+          <div className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">
+            <span className="font-semibold">{t("geoServerName", "Nama GeoServer")}:</span>{" "}
+            <code className="font-mono text-slate-700">
+              {editingWorkspace.ws_name || editingWorkspace.workspace_name || editingWorkspace.id}
+            </code>
+          </div>
+        )}
+      </div>
+    </Modal>
+  );
 
   // Mutation Hapus Workspace
   const deleteWorkspaceMutation = useMutation({
@@ -323,6 +409,13 @@ const Workspace = () => {
               >
                 {t('openLayers', "Buka Layer")}
               </Button>
+              <Tooltip title={t('editWorkspaceNameBtn', "Ubah Nama Workspace")}>
+                <Button
+                  size="small"
+                  icon={<Pencil className="w-3.5 h-3.5" />}
+                  onClick={() => handleOpenEditWorkspace(r)}
+                />
+              </Tooltip>
               <Popconfirm
                 title={t('deleteWorkspaceConfirmTitle', "Hapus Workspace ini?")}
                 description={t('deleteWorkspaceConfirmDesc', { name: r.display_name || r.name })}
@@ -416,6 +509,7 @@ const Workspace = () => {
             refetchList();
           }}
         />
+        {editWorkspaceModal}
       </div>
     );
   }
@@ -458,6 +552,14 @@ const Workspace = () => {
                 <h1 className="text-xl md:text-2xl font-bold text-slate-800 tracking-tight">
                   {workspace?.display_name || workspace?.name}
                 </h1>
+                <Tooltip title={t('editWorkspaceNameBtn', "Ubah Nama Workspace")}>
+                  <Button
+                    size="small"
+                    type="text"
+                    icon={<Pencil className="w-3.5 h-3.5 text-slate-500 hover:text-blue-600" />}
+                    onClick={() => handleOpenEditWorkspace(workspace)}
+                  />
+                </Tooltip>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-xs font-mono font-medium shadow-2xs">
                   <span className="text-slate-500 font-sans font-normal">{t('columnWorkspaceId', 'Workspace ID')}:</span>
                   <span className="font-semibold select-all">{workspace?.id || activeWsId}</span>
@@ -685,6 +787,7 @@ const Workspace = () => {
           queryClient.invalidateQueries({ queryKey: ["workspace-detail", activeWsId] });
         }}
       />
+      {editWorkspaceModal}
     </div>
   );
 };

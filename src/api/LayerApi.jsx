@@ -305,6 +305,31 @@ const layerApi = {
         }
     },
 
+    // 4c. Update Layer Display Name
+    update: async (layerId, { display_name, layer_kind } = {}) => {
+        const headers = await getAuthHeaders(false);
+        try {
+            const res = await axios.patch(
+                `${MICROSERVICE_URL}/layers/${layerId}`,
+                {
+                    display_name,
+                    ...(layer_kind ? { layer_kind } : {})
+                },
+                { headers }
+            );
+            return {
+                data: {
+                    success: true,
+                    data: res.data,
+                    detail: res.data?.message || `Nama tampilan layer berhasil diubah menjadi '${display_name}'.`
+                }
+            };
+        } catch (err) {
+            const errMsg = extractApiError(err) || "Gagal mengubah nama tampilan layer.";
+            throw new Error(errMsg);
+        }
+    },
+
     // 5. Get Raster Info & Statistics
     getRasterInfo: async (layerId, signal) => {
         const headers = await getAuthHeaders(false);

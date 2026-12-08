@@ -11,6 +11,7 @@ import {
   Layers,
   CheckCircle2,
   Info,
+  Pencil,
 } from "lucide-react";
 import { Segmented, Spin, Tooltip, message } from "antd";
 import {
@@ -176,6 +177,7 @@ const LayerInfoPanel = ({
   layer,
   isLeftPanelCollapsed = false,
   onClose,
+  onEditName,
   onToggleServiceMode,
   hasTileError = false,
 }) => {
@@ -248,9 +250,22 @@ const LayerInfoPanel = ({
                 {t("layerInfoTitle", "Informasi Lengkap Layer")}
               </span>
             </div>
-            <h3 className="text-sm font-bold text-slate-800 break-words leading-snug mt-0.5">
-              {layer.display_name || layer.layer_name}
-            </h3>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <h3 className="text-sm font-bold text-slate-800 break-words leading-snug">
+                {layer.display_name || layer.layer_name}
+              </h3>
+              {onEditName && (
+                <Tooltip title={t("editLayerNameBtn", "Edit Layer Name")}>
+                  <button
+                    type="button"
+                    onClick={() => onEditName(layer)}
+                    className="p-1 rounded-md text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition shrink-0 cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                </Tooltip>
+              )}
+            </div>
             <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
               {workspaceDisplay && (
                 <span className="inline-flex items-center gap-1 text-[10px] font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">

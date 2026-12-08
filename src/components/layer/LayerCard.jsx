@@ -13,6 +13,7 @@ import {
   GripVertical,
   Shapes,
   Table as TableIcon,
+  Pencil,
 } from "lucide-react";
 import { Popconfirm, Checkbox, Segmented, Spin } from "antd";
 import { getTypeConfig } from "../../utils/geoUtils";
@@ -37,6 +38,7 @@ const LayerCard = ({
   onOpenStyle,
   onOpenAttributeTable,
   onOpenInfo,
+  onEditName,
   onDelete,
   isDeleting = false,
   onToggleServiceMode,
@@ -211,6 +213,19 @@ const LayerCard = ({
                 title={t('attributeTable', 'Attribute Table')}
               >
                 <TableIcon className="w-4 h-4" />
+              </button>
+            )}
+            {/* Edit Display Name */}
+            {onEditName && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEditName(layer);
+                }}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition"
+                title={t('editLayerNameBtn', 'Edit Layer Name')}
+              >
+                <Pencil className="w-3.5 h-3.5" />
               </button>
             )}
             {/* Detail toggle */}
