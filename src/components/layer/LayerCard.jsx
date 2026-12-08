@@ -91,106 +91,114 @@ const LayerCard = ({
       {/* Garis warna status di atas kartu */}
       <div className={`h-1 w-full ${cfg.dotColor}`} />
 
-      <div className="p-3.5 bg-white">
-        {/* Header Bar: Drag Handle + Checkbox + Info + Controls */}
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            {/* Grip Handle for Drag & Drop */}
-            <div
-              className="cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-600 p-0.5 rounded transition"
-              title={t('dragHandleHint', 'Drag to change layer rendering order')}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <GripVertical className="w-4 h-4" />
-            </div>
-
-            {/* Checkbox Checklist for Layer Group */}
-            <div onClick={(e) => e.stopPropagation()} className="flex items-center">
-              <Checkbox
-                checked={isChecked}
-                onChange={() => onToggleCheck(layer.id)}
-                className="cursor-pointer"
-              />
-            </div>
-
-            {/* File Type Icon */}
-            <div className={`p-2 rounded-lg flex-shrink-0 ${cfg.bgColor} ${cfg.textColor}`}>
-              {cfg.isVector ? <Shapes className="w-4 h-4" /> : <ImageIcon className="w-4 h-4" />}
-            </div>
-
-            {/* Title and Tags */}
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h3 className="font-semibold text-slate-800 text-sm truncate max-w-[170px] sm:max-w-[220px]" title={layer.display_name || layer.layer_name}>
-                  {layer.display_name || layer.layer_name}
-                </h3>
-                {index !== undefined && (
-                  <span className="text-[10px] text-slate-400 font-mono" title={t('renderingOrder', 'Rendering order')}>
-                    #{index + 1}
-                  </span>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                {/* Badge Workspace */}
-                {(layer.workspace_display_name || layer.workspace_name) && (
-                  <span
-                    className="inline-flex items-center gap-1 text-[10px] font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100 max-w-[120px] truncate"
-                    title={t('workspaceParam', 'Workspace: {ws}', { ws: layer.workspace_display_name || layer.workspace_name })}
-                  >
-                    <Folder className="w-3 h-3 text-blue-500 flex-shrink-0" />
-                    <span className="truncate">{layer.workspace_display_name || layer.workspace_name}</span>
-                  </span>
-                )}
-                <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${cfg.badgeBg} ${cfg.badgeText}`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${cfg.dotColor}`} />
-                  {cfg.label}
-                </span>
-                {layer.layer_type === "raster" && (layer.is_rgb || (layer.bands && layer.bands > 1)) && (
-                  <span
-                    className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200"
-                    title={t('rgbRasterBadgeTooltip', 'Multi-band RGB/RGBA raster using GeoServer built-in default style')}
-                  >
-                    {layer.bands === 4 ? "RGBA" : "RGB"}
-                  </span>
-                )}
-                <span className="text-[10px] text-slate-400 font-mono bg-slate-50 px-1.5 py-0.5 rounded border border-slate-100">
-                  EPSG:{layer.epsg}
-                </span>
-                {/* Badge Service Mode WMS / WMTS */}
-                {layer.service_mode === "wmts" && layer.gwc_ready ? (
-                  <span
-                    className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200"
-                    title={t('wmtsBadgeTitle', 'WMTS: Cached by GeoWebCache')}
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
-                    WMTS
-                  </span>
-                ) : (
-                  <span
-                    className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200"
-                    title={t('wmsBadgeTitle', 'WMS: Dynamic direct render')}
-                  >
-                    WMS
-                  </span>
-                )}
-                {layer.status === "PUBLISHED" && (
-                  <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600 font-medium">
-                    <CheckCircle2 className="w-3 h-3" />
-                  </span>
-                )}
-              </div>
-            </div>
+      <div className="p-3 bg-white">
+        {/* Header Bar: Drag Handle + Checkbox + Icon + Full-width Title & Tags */}
+        <div className="flex items-start gap-2 min-w-0">
+          {/* Grip Handle for Drag & Drop */}
+          <div
+            className="cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-600 p-0.5 mt-1 rounded transition shrink-0"
+            title={t('dragHandleHint', 'Drag to change layer rendering order')}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <GripVertical className="w-4 h-4" />
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-1 flex-shrink-0">
-            {/* Fly-to indicator when selected */}
+          {/* Checkbox Checklist for Layer Group */}
+          <div onClick={(e) => e.stopPropagation()} className="flex items-center mt-1.5 shrink-0">
+            <Checkbox
+              checked={isChecked}
+              onChange={() => onToggleCheck(layer.id)}
+              className="cursor-pointer"
+            />
+          </div>
+
+          {/* File Type Icon */}
+          <div className={`p-2 rounded-lg shrink-0 ${cfg.bgColor} ${cfg.textColor}`}>
+            {cfg.isVector ? <Shapes className="w-4 h-4" /> : <ImageIcon className="w-4 h-4" />}
+          </div>
+
+          {/* Title and Tags (full width, tidak terpotong oleh tombol aksi) */}
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <h3
+                className="font-semibold text-slate-800 text-sm truncate"
+                title={layer.display_name || layer.layer_name}
+              >
+                {layer.display_name || layer.layer_name}
+              </h3>
+              {index !== undefined && (
+                <span className="text-[10px] text-slate-400 font-mono shrink-0" title={t('renderingOrder', 'Rendering order')}>
+                  #{index + 1}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+              {/* Badge Workspace */}
+              {(layer.workspace_display_name || layer.workspace_name) && (
+                <span
+                  className="inline-flex items-center gap-1 text-[10px] font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100 max-w-[140px] truncate"
+                  title={t('workspaceParam', 'Workspace: {ws}', { ws: layer.workspace_display_name || layer.workspace_name })}
+                >
+                  <Folder className="w-3 h-3 text-blue-500 flex-shrink-0" />
+                  <span className="truncate">{layer.workspace_display_name || layer.workspace_name}</span>
+                </span>
+              )}
+              <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${cfg.badgeBg} ${cfg.badgeText}`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${cfg.dotColor}`} />
+                {cfg.label}
+              </span>
+              {layer.layer_type === "raster" && (layer.is_rgb || (layer.bands && layer.bands > 1)) && (
+                <span
+                  className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200"
+                  title={t('rgbRasterBadgeTooltip', 'Multi-band RGB/RGBA raster using GeoServer built-in default style')}
+                >
+                  {layer.bands === 4 ? "RGBA" : "RGB"}
+                </span>
+              )}
+              <span className="text-[10px] text-slate-400 font-mono bg-slate-50 px-1.5 py-0.5 rounded border border-slate-100">
+                EPSG:{layer.epsg}
+              </span>
+              {/* Badge Service Mode WMS / WMTS */}
+              {layer.service_mode === "wmts" && layer.gwc_ready ? (
+                <span
+                  className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200"
+                  title={t('wmtsBadgeTitle', 'WMTS: Cached by GeoWebCache')}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
+                  WMTS
+                </span>
+              ) : (
+                <span
+                  className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200"
+                  title={t('wmsBadgeTitle', 'WMS: Dynamic direct render')}
+                >
+                  WMS
+                </span>
+              )}
+              {layer.status === "PUBLISHED" && (
+                <span className="inline-flex items-center gap-1 text-[10px] text-emerald-600 font-medium">
+                  <CheckCircle2 className="w-3 h-3" />
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Action Toolbar Row (Terpisah di bawah agar tidak menumpuk dengan display name) */}
+        <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
             {isSelected && layer.bbox && (
-              <span title={t('mapFocusedLayer', 'Map focused on this layer')} className="p-1.5 text-blue-500">
-                <Navigation2 className="w-3.5 h-3.5" />
+              <span
+                title={t('mapFocusedLayer', 'Map focused on this layer')}
+                className="inline-flex items-center gap-1 text-[10px] font-medium text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-md border border-blue-100"
+              >
+                <Navigation2 className="w-3 h-3" />
               </span>
             )}
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
             {/* Style palette toggle */}
             <button
               onClick={(e) => {
