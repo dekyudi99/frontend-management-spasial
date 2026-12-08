@@ -30,11 +30,13 @@ const LayerCard = ({
   index,
   isSelected,
   isChecked,
+  isInfoOpen = false,
   onSelect,
   onToggleCheck,
   onToggleVisibility,
   onOpenStyle,
   onOpenAttributeTable,
+  onOpenInfo,
   onDelete,
   isDeleting = false,
   onToggleServiceMode,
@@ -215,12 +217,24 @@ const LayerCard = ({
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                setShowDetail((p) => !p);
+                if (onOpenInfo) {
+                  onOpenInfo(layer);
+                } else {
+                  setShowDetail((p) => !p);
+                }
               }}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"
-              title={showDetail ? t('hideDetails', 'Hide details') : t('moreDetails', 'More details')}
+              className={`p-1.5 rounded-lg transition ${
+                (onOpenInfo ? isInfoOpen : showDetail)
+                  ? "text-blue-600 bg-blue-50 ring-1 ring-blue-200"
+                  : "text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+              }`}
+              title={
+                (onOpenInfo ? isInfoOpen : showDetail)
+                  ? t('hideDetails', 'Hide details')
+                  : t('moreDetails', 'More details')
+              }
             >
-              {showDetail ? <ChevronUp className="w-4 h-4" /> : <Info className="w-4 h-4" />}
+              {!onOpenInfo && showDetail ? <ChevronUp className="w-4 h-4" /> : <Info className="w-4 h-4" />}
             </button>
             {/* Visibility toggle */}
             <button

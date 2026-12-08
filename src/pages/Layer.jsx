@@ -34,6 +34,7 @@ import MapIdentifyController from "../components/layer/MapIdentifyController";
 import MapAreaStatsController from "../components/layer/MapAreaStatsController";
 import LocalErrorBoundary from "../components/common/LocalErrorBoundary";
 import LayerCard from "../components/layer/LayerCard";
+import LayerInfoPanel from "../components/layer/LayerInfoPanel";
 import LayerGroupCard from "../components/layer/LayerGroupCard";
 import LayerGroupModal from "../components/layer/LayerGroupModal";
 import LayerGroupEditModal from "../components/layer/LayerGroupEditModal";
@@ -64,6 +65,7 @@ const Layer = () => {
   const [editingGroupId, setEditingGroupId] = useState(null);
   const [stylingLayer, setStylingLayer] = useState(null);
   const [attributeTableLayer, setAttributeTableLayer] = useState(null);
+  const [infoLayerId, setInfoLayerId] = useState(null);
   const [isIdentifyActive, setIsIdentifyActive] = useState(false);
   const [isAreaStatsActive, setIsAreaStatsActive] = useState(false);
   const [selectedHighlightFeature, setSelectedHighlightFeature] = useState(null);
@@ -981,11 +983,13 @@ const Layer = () => {
                         index={idx}
                         isSelected={selectedLayerId === layer.id}
                         isChecked={checkedLayerIds.includes(layer.id)}
+                        isInfoOpen={infoLayerId === layer.id}
                         onSelect={handleSelectLayer}
                         onToggleCheck={handleToggleCheck}
                         onToggleVisibility={toggleLayerVisibility}
                         onOpenStyle={setStylingLayer}
                         onOpenAttributeTable={setAttributeTableLayer}
+                        onOpenInfo={(target) => setInfoLayerId((prev) => (prev === target.id ? null : target.id))}
                         onDelete={(layerOrId) => deleteLayerMutation.mutate(layerOrId)}
                         isDeleting={deletingLayerId === layer.id || (isBatchDeleting && checkedLayerIds.includes(layer.id))}
                         onToggleServiceMode={handleToggleServiceMode}
@@ -1080,6 +1084,15 @@ const Layer = () => {
           )}
         </div>
       )}
+
+      {/* Floating Layer Info Panel (Link, WMS, WMTS, WCS, WFS) */}
+      <LayerInfoPanel
+        layer={layers.find((l) => l.id === infoLayerId) || null}
+        isLeftPanelCollapsed={isPanelCollapsed}
+        onClose={() => setInfoLayerId(null)}
+        onToggleServiceMode={handleToggleServiceMode}
+        hasTileError={Boolean(infoLayerId && tileErrors[infoLayerId])}
+      />
 
       {/* Modal Upload Layer */}
       <LayerModal

@@ -212,6 +212,97 @@ export const getTypeConfig = (dataType = "", layerType = "", layer = null) => {
   return GEOTIFF_CONFIG;
 };
 
-import { getLayerGeoserverName, resolveLayerRenderer } from "./wmtsUtils.js";
+import { buildWmtsTileUrl, getLayerGeoserverName, resolveLayerRenderer } from "./wmtsUtils.js";
 export { getLayerGeoserverName, resolveLayerRenderer };
+
+/**
+ * Membangun URL layanan OGC (Link, WMS, WMTS, WFS, WCS) untuk satu layer GeoServer.
+ *
+ * @param {Object} layer
+ * @returns {Object}
+ */
+export function buildLayerServiceUrls(layer) {
+  if (!layer) {
+    return {
+      layerQualified: "",
+      owsBase: "",
+      gwcBase: "",
+      link: "",
+      wms: { base: "", capabilities: "", getMap: "" },
+      wmts: { base: "", capabilities: "", getTile: "" },
+      wfs: { base: "", capabilities: "", getFeature: "" },
+      wcs: { base: "", capabilities: "", getCoverage: "" },
+    };
+  }
+
+  const layerName = getLayerGeoserverName(layer);
+  const workspaceName = String(layer.workspace_name || "").trim();
+  const layerQualified = workspaceName && layerName
+    ? `${workspaceName}:${layerName}`
+    : layerName;
+  const epsg = layer.epsg || layer.srid || 4326;
+  const bbox = normalizeBbox(layer.bbox);
+
+  const rawWmsUrl = String(layer.wms_url || "").trim().replace(/\/+$/, "");
+  const rawGwcUrl = String(layer.gwc_url || "").trim().replace(/\/+$/, "");
+
+  let owsBase = "";
+  if (rawWmsUrl) {
+    owsBase = rawWmsUrl.replace(/\/wms$/i, "");
+  } else if (rawGwcUrl) {
+    owsBase = workspaceName ? `${rawGwcUrl}/${workspaceName}` : rawGwcUrl;
+  }
+
+  let gwcBase = rawGwcUrl;
+  if (!gwcBase && owsBase) {
+    if (workspaceName && owsBase.endsWith(`/${workspaceName}`)) {
+      gwcBase = owsBase.slice(0, -(workspaceName.length + 1));
+    } else {
+      gwcBase = owsBase;
+    }
+  }
+
+  const wmsBase = rawWmsUrl || (owsBase ? `${owsBase}/wms` : "");
+  const wfsBase = owsBase ? `${owsBase}/wfs` : "";
+  const wcsBase = owsBase ? `${owsBase}/wcs` : "";
+  const wmtsBase = gwcBase ? `${gwcBase}/gwc/service/wmts` : "";
+  const owsLink = owsBase ? `${owsBase}/ows` : wmsBase;
+
+  const encodedLayer = encodeURIComponent(layerQualified);
+  const bboxParam = bbox ? `&bbox=${bbox.join(",")}` : "";
+
+  return {
+    layerQualified,
+    owsBase,
+    gwcBase,
+    link: owsLink,
+    wms: {
+      base: wmsBase,
+      capabilities: wmsBase ? `${wmsBase}?service=WMS&version=1.1.1&request=GetCapabilities` : "",
+      getMap: wmsBase && layerQualified
+        ? `${wmsBase}?service=WMS&version=1.1.1&request=GetMap&layers=${encodedLayer}${bboxParam}&width=768&height=768&srs=EPSG:${epsg}&format=image/png`
+        : "",
+    },
+    wmts: {
+      base: wmtsBase,
+      capabilities: wmtsBase ? `${wmtsBase}?service=WMTS&version=1.0.0&request=GetCapabilities` : "",
+      getTile: gwcBase && layerQualified ? buildWmtsTileUrl(gwcBase, layerQualified) : "",
+    },
+    wfs: {
+      base: wfsBase,
+      capabilities: wfsBase ? `${wfsBase}?service=WFS&version=1.1.0&request=GetCapabilities` : "",
+      getFeature: wfsBase && layerQualified
+        ? `${wfsBase}?service=WFS&version=1.0.0&request=GetFeature&typeName=${encodedLayer}&outputFormat=application/json`
+        : "",
+    },
+    wcs: {
+      base: wcsBase,
+      capabilities: wcsBase ? `${wcsBase}?service=WCS&version=2.0.1&request=GetCapabilities` : "",
+      getCoverage: wcsBase && layerQualified
+        ? `${wcsBase}?service=WCS&version=2.0.1&request=GetCoverage&coverageId=${encodedLayer}&format=image/tiff`
+        : "",
+    },
+  };
+}
+
 

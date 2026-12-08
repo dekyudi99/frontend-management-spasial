@@ -169,6 +169,8 @@ const layerApi = {
                             color_mode: item.color_mode || item.dimensions?.color_mode || null,
                             feature_count: item.feature_count,
                             epsg: item.epsg || item.srid || 4326,
+                            description: item.description || null,
+                            status: item.status || null,
                             visible: true
                         };
                     }),
