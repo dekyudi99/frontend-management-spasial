@@ -21,7 +21,7 @@ import {
 import { formatDateTime } from "../../utils/formatters";
 import { useLanguage } from "../../context/LanguageContext";
 
-const CopyableValue = ({ value, mono = false, className = "" }) => {
+const CopyableValue = ({ value, mono = false, className = "", copyTitle = "Copy" }) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = (e) => {
@@ -49,7 +49,7 @@ const CopyableValue = ({ value, mono = false, className = "" }) => {
         type="button"
         onClick={handleCopy}
         className="p-1 rounded text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition shrink-0 cursor-pointer"
-        title="Copy"
+        title={copyTitle}
       >
         {copied ? (
           <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -69,6 +69,7 @@ const ServiceEndpointCard = ({
   statusClass,
   items = [],
   muted = false,
+  t,
 }) => {
   const [copiedKey, setCopiedKey] = useState(null);
 
@@ -76,7 +77,12 @@ const ServiceEndpointCard = ({
     if (!url) return;
     navigator.clipboard.writeText(url);
     setCopiedKey(key);
-    message.success(`${badge} ${key} URL copied!`);
+    message.success(
+      t("urlCopiedToast", "{service} {label} URL copied!", {
+        service: badge,
+        label: key,
+      })
+    );
     setTimeout(() => setCopiedKey(null), 1800);
   };
 
@@ -119,7 +125,7 @@ const ServiceEndpointCard = ({
                   {item.label}
                 </span>
                 <div className="flex items-center gap-1">
-                  <Tooltip title="Copy URL">
+                  <Tooltip title={t("copyUrlTooltip", "Copy URL")}>
                     <button
                       type="button"
                       onClick={() => handleCopy(item.key, item.url)}
@@ -128,18 +134,20 @@ const ServiceEndpointCard = ({
                       {isCopied ? (
                         <>
                           <Check className="w-3 h-3 text-emerald-500" />
-                          <span className="text-emerald-600">Copied</span>
+                          <span className="text-emerald-600">
+                            {t("copiedLabel", "Copied")}
+                          </span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3 h-3" />
-                          <span>Copy</span>
+                          <span>{t("copyLabel", "Copy")}</span>
                         </>
                       )}
                     </button>
                   </Tooltip>
                   {item.openable !== false && (
-                    <Tooltip title="Open in new tab">
+                    <Tooltip title={t("openInNewTab", "Open in new tab")}>
                       <a
                         href={item.url}
                         target="_blank"
@@ -272,7 +280,7 @@ const LayerInfoPanel = ({
               {layer.status === "PUBLISHED" && (
                 <span className="inline-flex items-center gap-1 text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200 font-medium">
                   <CheckCircle2 className="w-3 h-3" />
-                  Published
+                  {t("publishedStatus", "Published")}
                 </span>
               )}
             </div>
@@ -303,26 +311,27 @@ const LayerInfoPanel = ({
               <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide block">
                 {t("columnWorkspace", "Workspace")}
               </span>
-              <CopyableValue value={workspaceDisplay} />
+              <CopyableValue value={workspaceDisplay} copyTitle={t("copyLabel", "Copy")} />
             </div>
 
             <div>
               <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide block">
-                {t("typeLabel", "Format & Tipe")}
+                {t("typeLabel", "Format & Type")}
               </span>
               <p className="text-xs text-slate-700 mt-0.5">
-                {cfg.label} ({isVector ? "Vector" : "Raster"})
+                {cfg.label} ({isVector ? t("vector", "Vector") : t("raster", "Raster")})
                 {layer.geom_type ? ` • ${layer.geom_type}` : ""}
               </p>
             </div>
 
             <div className="col-span-2">
               <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide block">
-                {t("geoServerName", "Nama GeoServer")}
+                {t("geoServerName", "GeoServer Name")}
               </span>
               <CopyableValue
                 value={layer.geoserver_name || layer.store_name || layer.table_name}
                 mono
+                copyTitle={t("copyLabel", "Copy")}
               />
             </div>
 
@@ -330,7 +339,11 @@ const LayerInfoPanel = ({
               <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide block">
                 {t("qualifiedLayerName", "Qualified Layer Name")}
               </span>
-              <CopyableValue value={serviceUrls.layerQualified} mono />
+              <CopyableValue
+                value={serviceUrls.layerQualified}
+                mono
+                copyTitle={t("copyLabel", "Copy")}
+              />
             </div>
 
             <div>
@@ -345,17 +358,17 @@ const LayerInfoPanel = ({
             {isRaster && layer.width && layer.height ? (
               <div>
                 <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide block">
-                  {t("dimensions", "Dimensi & Band")}
+                  {t("dimensions", "Dimensions")}
                 </span>
                 <p className="text-xs text-slate-700 mt-0.5">
                   {layer.width} × {layer.height} px
-                  {layer.bands ? ` • ${layer.bands} band` : ""}
+                  {layer.bands ? ` • ${layer.bands} ${t("bandUnit", "band")}` : ""}
                 </p>
               </div>
             ) : (
               <div>
                 <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide block">
-                  {t("createdAt", "Dibuat Pada")}
+                  {t("createdAtLabel", "Created At")}
                 </span>
                 <p className="text-xs text-slate-700 mt-0.5">
                   {formatDateTime(layer.created_at, currentLanguage)}
@@ -366,7 +379,7 @@ const LayerInfoPanel = ({
             {layer.feature_count !== undefined && layer.feature_count !== null && (
               <div>
                 <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide block">
-                  {t("featureCount", "Jumlah Fitur")}
+                  {t("featureCountLabel", "Feature Count")}
                 </span>
                 <p className="text-xs text-slate-700 mt-0.5">
                   {Number(layer.feature_count).toLocaleString()}
@@ -377,7 +390,7 @@ const LayerInfoPanel = ({
             {isRaster && layer.width && layer.height && (
               <div>
                 <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide block">
-                  {t("createdAt", "Dibuat Pada")}
+                  {t("createdAtLabel", "Created At")}
                 </span>
                 <p className="text-xs text-slate-700 mt-0.5">
                   {formatDateTime(layer.created_at, currentLanguage)}
@@ -390,7 +403,7 @@ const LayerInfoPanel = ({
                 <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide block">
                   Bounding Box (minX, minY, maxX, maxY)
                 </span>
-                <CopyableValue value={bboxText} mono />
+                <CopyableValue value={bboxText} mono copyTitle={t("copyLabel", "Copy")} />
               </div>
             )}
 
@@ -469,10 +482,15 @@ const LayerInfoPanel = ({
 
           {/* Link OWS / GeoServer */}
           <ServiceEndpointCard
+            t={t}
             badge="LINK"
             badgeClass="bg-slate-100 text-slate-700 border-slate-200"
             title="OWS / GeoServer Endpoint"
-            statusBadge={serviceUrls.link ? "Tersedia" : "Tidak tersedia"}
+            statusBadge={
+              serviceUrls.link
+                ? t("statusAvailable", "Available")
+                : t("statusUnavailable", "Unavailable")
+            }
             statusClass="bg-emerald-50 text-emerald-700 border-emerald-200"
             items={[
               {
@@ -485,10 +503,11 @@ const LayerInfoPanel = ({
 
           {/* WMS */}
           <ServiceEndpointCard
+            t={t}
             badge="WMS"
             badgeClass="bg-blue-50 text-blue-700 border-blue-200"
             title="Web Map Service"
-            statusBadge="Aktif"
+            statusBadge={t("statusActive", "Active")}
             statusClass="bg-emerald-50 text-emerald-700 border-emerald-200"
             items={[
               {
@@ -511,10 +530,15 @@ const LayerInfoPanel = ({
 
           {/* WMTS */}
           <ServiceEndpointCard
+            t={t}
             badge="WMTS"
             badgeClass="bg-purple-50 text-purple-700 border-purple-200"
             title="Web Map Tile Service"
-            statusBadge={layer.gwc_ready ? "GWC Siap" : "GWC Endpoint"}
+            statusBadge={
+              layer.gwc_ready
+                ? t("statusGwcReady", "GWC Ready")
+                : t("statusGwcEndpoint", "GWC Endpoint")
+            }
             statusClass={
               layer.gwc_ready
                 ? "bg-purple-50 text-purple-700 border-purple-200"
@@ -537,10 +561,15 @@ const LayerInfoPanel = ({
 
           {/* WFS */}
           <ServiceEndpointCard
+            t={t}
             badge="WFS"
             badgeClass="bg-emerald-50 text-emerald-700 border-emerald-200"
             title="Web Feature Service"
-            statusBadge={isVector ? "Aktif (Vector)" : "Khusus Vector"}
+            statusBadge={
+              isVector
+                ? t("statusActiveVector", "Active (Vector)")
+                : t("statusVectorOnly", "Vector Only")
+            }
             statusClass={
               isVector
                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
@@ -563,10 +592,15 @@ const LayerInfoPanel = ({
 
           {/* WCS */}
           <ServiceEndpointCard
+            t={t}
             badge="WCS"
             badgeClass="bg-amber-50 text-amber-700 border-amber-200"
             title="Web Coverage Service"
-            statusBadge={isRaster ? "Aktif (Raster)" : "Khusus Raster"}
+            statusBadge={
+              isRaster
+                ? t("statusActiveRaster", "Active (Raster)")
+                : t("statusRasterOnly", "Raster Only")
+            }
             statusClass={
               isRaster
                 ? "bg-amber-50 text-amber-700 border-amber-200"
